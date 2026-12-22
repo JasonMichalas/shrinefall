@@ -1,0 +1,17 @@
+{
+  "name": "halflight-shrinefall",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A third-person ninja adventure in the Glass Sea.",
+  "scripts": {
+    "build": "node build.cjs",
+    "offline": "node build.cjs --offline",
+    "verify": "node build.cjs --offline --check"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

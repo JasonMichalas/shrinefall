@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Shrinefall · Third Person</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none}body{overflow:hidden;margin:0;background:#0a0c12;color:#fff4d8;font:14px 'Segoe UI',sans-serif}canvas,#veil,#mist,#frame,#impact{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}body>canvas:first-of-type{pointer-events:all}#veil{background:radial-gradient(ellipse at 50% 45%,transparent 42%,#06041636 82%,#05000b80),linear-gradient(180deg,#0407196e,transparent 16%,transparent 84%,#08051077)}#mist{background:radial-gradient(ellipse at 50% 50%,transparent 46%,#ee3900b3);opacity:0}
+#frame{pointer-events:none;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-shadow:0 2px 6px #000b}
+b,i,small{display:block;font-style:normal}em{font-style:normal;color:#e3c484}
+#load{position:absolute;inset:0;overflow:hidden;background:#110e19;color:#f6cb94;text-align:center;z-index:15;display:grid;place-items:center}
+#load .print{width:100%;height:100%;position:absolute;inset:0}
+#load .ringlight{position:absolute;top:39%;left:50%;width:min(37vh,67vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 6px 6vh #fff7ab6b,0 0 11vh #ff8e5277}
+#load .corona{position:absolute;inset:-1.3%;border-radius:50%;background:conic-gradient(from 130deg,#d7732680,#fff0a8 9%,#fff5b9 17%,#ce6526a8 23%,#dc75373b 38%,#e1682899 55%,#fff2c2 67%,#f69d43aa 82%,#d7732680);animation:shine 5s infinite linear}
+#load .corona:after{content:'';position:absolute;top:87%;left:17%;width:7%;aspect-ratio:1;border-radius:50%;background:#ffe897;box-shadow:0 0 20px #ffe797,0 0 29px #ffc14c;filter:blur(3px)}
+#load .shadow,#load .mon{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+#load .shadow{background:radial-gradient(at 48% 90%,#421d24,#1b111e 54%,#150e19)}
+#load .mon{animation:wait 1.68s ease-in-out infinite alternate}
+#load .chant{position:absolute;left:0;right:0;bottom:15%;font:500 clamp(11px,1.77vh,23px) Georgia,serif;text-transform:uppercase;letter-spacing:clamp(2px,.51vh,6px);color:#ffe0ad;text-shadow:0 2px 6px #100719}
+#load .chant:after{content:'';display:block;margin:1.55vh auto;width:15%;height:1px;background:linear-gradient(90deg,transparent,#ffc76d,transparent);animation:wait 1.15s ease-in-out infinite alternate}
+@media (max-aspect-ratio:1/1){#load .print{width:175%;left:-37.5%}#load .chant{font-size:clamp(10px,2.7vw,17px);letter-spacing:.58vw}}
+@keyframes shine{to{transform:rotate(360deg)}}
+@keyframes wait{from{opacity:.59}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#load .corona,#load .chant:after,#load .mon{animation:none}}
+
+#hud{position:absolute;inset:0;pointer-events:none}
+#district{position:absolute;top:4.7%;left:50%;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:14px;letter-spacing:.23em;font:600 clamp(11px,1vw,18px) Georgia,serif}
+#district:before,#district:after{content:'';background:linear-gradient(90deg,transparent,#e0bd78);width:6vw;height:1px}#district:after{transform:scaleX(-1)}
+.knot{color:#f4d299}
+#counter{position:absolute;right:3.3%;top:4.1%;color:#ecd3a4;font-size:11px;display:flex;align-items:center;gap:11px}
+#counter b{font:500 clamp(18px,2.1vw,42px) Georgia;color:#ffefcd;letter-spacing:1px}
+#life{position:absolute;bottom:6%;left:4.6%;display:flex;align-items:center;gap:13px;font:600 16px Georgia}
+#perks{display:flex;gap:14px;position:absolute;top:calc(100% + 5px);left:0;white-space:nowrap;letter-spacing:2px;font:700 10px 'Segoe UI';text-transform:uppercase;text-shadow:0 2px 3px #010811}
+#moonPower{color:#93fff5}#dawnPower{color:#ffc57c}#birdPower{color:#ffe0a6}#birdPower.cooling{color:#f9c5ad}
+#life small{font:700 10px 'Segoe UI';margin:0 0 7px;letter-spacing:3.4px}
+#crest{width:3.18em;height:3.18em;transform:rotate(45deg);border:1.6px solid #e6c88b;box-shadow:inset 0 0 20px #334a51,0 1px 5px #0904149e;background:#0c1421de;display:grid;place-content:center}
+#crest b{transform:rotate(-45deg);font:600 18px Georgia;letter-spacing:0}
+.meter{height:10px;background:#070a16ce;width:clamp(130px,17.4vw,370px);border:1px solid #e5c785;transform:skew(-22deg);padding:1px;box-shadow:0 1px 8px #03010f94}
+.meter i{height:100%;background:linear-gradient(90deg,#1d8290,#86eee3,#e5fef3);box-shadow:0 0 7px #65e9ec54;transform-origin:left}
+#energy{height:4px;width:86%;margin:5px 0 0 -4px;border:0;padding:0}
+#energy i{background:linear-gradient(90deg,#97632e,#ffd99a)}
+#target{position:absolute;top:10.4%;left:50%;transform:translateX(-50%);text-align:center;font:700 clamp(13px,1.22vw,20px) Georgia;letter-spacing:.24em}
+#target .meter{height:6px;width:clamp(130px,15vw,400px);margin-top:5px;border:none;padding:0}
+#target i{background:linear-gradient(90deg,#d43c22,#ffc98b)}
+#power{position:absolute;bottom:5.7%;right:4.2%;display:flex;align-items:center;gap:.99em;text-align:right;font-size:10px;letter-spacing:.23em}
+#power b{font:500 clamp(13px,1.24vw,22px) Georgia;margin-bottom:6px}
+#charge{height:4.9em;width:4.9em;border-radius:50%;padding:3px;box-shadow:0 0 15px #10142c;background:#d5a663}
+#charge b{border-radius:50%;background:#130e19dd;line-height:2;font-size:1.6em;letter-spacing:0;display:grid;place-items:center;height:100%}
+#notice{position:absolute;left:50%;top:68.1%;text-align:center;transform:translateX(-50%);white-space:nowrap;font-size:clamp(11px,1vw,18px);letter-spacing:.25em;text-shadow:0 2px 6px #120d16,0 0 11px #1e0e06}
+#interact{position:absolute;left:50%;bottom:11%;transform:translateX(-50%);background:#0b1524bc;padding:9px 16px;border:1px solid #c5ab7d;white-space:nowrap;font-size:11px}
+#interact.aloft{bottom:auto;top:9.6%;padding:7px 16px;font-size:clamp(10px,.87vw,17px);background:linear-gradient(90deg,#0b1524cc,#0a1224e3,#0b1524cc);border-color:#90e6e2;color:#deffff}
+#interact.starLock{color:#ffedc5;border-color:#ffc460;background:linear-gradient(90deg,#3b2112c7,#24181be6,#3b2112c7)}
+@media(max-width:850px){#interact.aloft{top:14%;font-size:10px;padding:4px 8px;letter-spacing:1px}}
+
+#dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(45deg);width:5px;height:5px;background:#fff9db;box-shadow:0 0 0 1px #20160ba1,0 0 4px #000}
+#guide{position:absolute;top:3.9%;left:3.6%;font-size:10px;line-height:2}
+#impact{background:radial-gradient(ellipse at center,transparent 36%,#2efcff61);opacity:0}
+#home{position:absolute;inset:0;background:linear-gradient(90deg,#060913f0,#0a0c16ac 21%,#06081347 43%,transparent 67%),linear-gradient(0deg,#0604139c,transparent 24%);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:5.8vw;pointer-events:auto}
+#home .eyebrow{font:bold clamp(11px,1.1vw,20px) 'Segoe UI';letter-spacing:.47em;color:#edc58b}
+#home h1{font:normal clamp(48px,6.11vw,142px)/.99 Georgia,serif;letter-spacing:-.036em;margin:16px 0 19px;text-shadow:0 4px 13px #09091fc4}
+#home .mission{font:italic clamp(16px,1.52vw,28px)/1.43 Georgia,serif;color:#f6e5cb;max-width:29em;margin:0 0 4.7vh}
+#home .eyebrow:before{content:'✧';font-size:1.47em;margin-right:.37em}
+#home button{cursor:pointer;letter-spacing:3px;color:#f7d8a4;background:none;border:0;font:700 11px 'Segoe UI';letter-spacing:.16em;text-transform:uppercase;padding:16px 18px}
+#home button:hover,#home button:focus-visible{color:white;filter:brightness(1.19);outline-color:#fff6cd}
+#home #go{background:#ffdfaa;padding:17px 30px 17px 33px;color:#231724;clip-path:polygon(5% 0,100% 0,95% 100%,0 100%)}
+#home #go:after{content:'  ↗';margin-left:17px}
+#home footer{position:absolute;left:6%;bottom:5.2%;font-weight:600;letter-spacing:.08em;font-size:12px;color:#efe7dd}
+#home aside{position:absolute;right:3%;bottom:5%;letter-spacing:.18em;font:500 11px Georgia;color:#e4c690}
+#manual{position:absolute;top:6%;bottom:6%;right:4.6%;width:42%;max-width:640px;display:flex;flex-direction:column;justify-content:safe center;gap:.475vh;background:linear-gradient(110deg,#090d19f7,#0b1622f2);padding:min(2.26vw,3.8vh) 2.26vw;border:1px solid #c99f6377;box-shadow:0 16px 46px #0004;overflow:auto;touch-action:pan-y}
+#manual h2{font:400 28px Georgia;margin:0 0 5px}
+#manual div,#manual label{display:flex;justify-content:space-between;font-size:clamp(11px,1vw,16px);font-weight:500;line-height:1.48;color:#f5eede;gap:13px}
+#manual span{color:#d8b576;text-align:right}
+#manual input{width:38%;accent-color:#e4be80}
+#manual hr{width:100%;border:0;border-bottom:1px solid #fdddab47}
+#home #close{position:absolute;right:3%;top:1%;font-size:17px}
+[hidden]{display:none!important}
+#touch{position:absolute;inset:0;pointer-events:none}
+#touch button{pointer-events:auto;color:white;width:57px;height:57px;background:#03101e8a;border:1px solid #e2c280aa;border-radius:50%;position:absolute;font:600 11px 'Segoe UI'}
+#home:has(#manual:not([hidden])) aside,#home:has(#manual:not([hidden])) footer{display:none}
+#manual{scrollbar-color:#956f44 #0b1524;scrollbar-width:thin;gap:clamp(2px,.38vh,6px);padding:2.5vh 2.26vw;background:linear-gradient(112deg,#0f141ff7,#0b1220fa),#0b1322;box-shadow:0 12px 64px #01081777,inset 0 0 0 4px #0e1624,inset 0 0 0 5px #b69e6e44}
+#manual hr{flex:none;margin:.62vh 0;border:none;height:1px;background:linear-gradient(to right,#846d43,#977f51a1,transparent)}
+#manual h2{color:#fff3d4;font-size:clamp(21px,3.3vh,32px);line-height:1.04}
+#manual div,#manual label{line-height:1.31;align-items:center;font-size:clamp(11.25px,min(1.04vw,1.71vh),16px);min-height:fit-content}
+#manual label{cursor:pointer}
+#manual label:hover{color:#ffdc91}
+#manual input{margin:0;cursor:pointer}
+#manual input[type=checkbox]{appearance:none;width:2.37em;height:1.19em;border:1px solid #6f6b62;background:#172132;border-radius:.77em;display:flex;align-items:center;justify-content:flex-start;padding:0 .158em;font-size:inherit}
+#manual input[type=checkbox]:before{content:'';border-radius:50%;width:.756em;height:.756em;background:#acb3bc}
+#manual input[type=checkbox]:checked{border-color:#f6cb82;background:#82512a;justify-content:flex-end}
+#manual input[type=checkbox]:checked:before{background:#ffdfa9;box-shadow:0 0 6px #ffc77477}
+#manual input:focus-visible{outline:2px solid #85ebe8;outline-offset:2px}
+#manual [data-dragon]{color:#a7f9f8}
+#manual *:not(input){touch-action:pan-y}
+@media(max-height:560px),(max-width:760px){#home h1{font-size:10vmin}#home footer,#home aside,#guide,#power{display:none}#home .mission{font-size:14px}#manual{inset:3%;width:94%;max-width:unset;padding:19px;justify-content:safe center}#life{transform:scale(.7);transform-origin:left bottom;bottom:auto;top:7%}#life small{display:none}#counter{font-size:0}#counter b{font-size:16px}#home #go{padding:12px 20px}#district{top:3%;font-size:10px}#home button{padding:11px;font-size:10px}#target{top:9%}#notice{top:58%}}
+@media(pointer:coarse){#guide,#power,#home footer,#home aside{display:none}#counter{top:3%;right:18%}#touch button{width:clamp(39px,10.36vmin,54px);height:clamp(39px,10.36vmin,54px);font-size:10px}}
+@media(max-aspect-ratio:1/1){#touch button{width:clamp(35px,10.2vw,52px);height:clamp(35px,10.2vw,52px)}}
+@media (max-width:620px) and (orientation:portrait){
+ #district{top:2.4%;left:5.7%;transform:none;gap:7px;letter-spacing:.18em}
+ #district:before{display:none}#district:after{width:7vw}
+ #life{left:6.5%;top:max(5.9%,38px);transform:scale(.72);transform-origin:top left}
+ #counter{right:4.3%;top:2.1%;gap:0;letter-spacing:0}
+ #counter b{font-size:14px}
+ #target{top:max(13.45%,100px);font-size:13px}
+ #notice{max-width:63vw;letter-spacing:.15em;font-size:10px;white-space:normal}
+ #perks{top:calc(100% + 10px);font-size:11px}
+}
+#target{white-space:nowrap;line-height:1.04}
+#target .meter{height:7px;padding:1px;border:1px solid #ffdc976b;margin-top:3px}
+#enemyHealth{display:inline-block;font:600 .76em 'Segoe UI';letter-spacing:.025em;margin-left:.68em;color:#ffdd9c}
+#target.lockedName #enemyName:before{content:'◆';color:#ffdc91;margin-right:.55em;font-size:.81em}
+#target.lockedName .meter{border-color:#f6d295}
+#target .meter{margin-inline:auto;position:relative;box-shadow:0 2px 6px #000b}
+#target .meter i{position:absolute;inset:1px;height:auto}
+#target #wound{background:#ffeca9;box-shadow:none}
+#target:before{content:'';position:absolute;z-index:-1;inset:-.35em -2.7em -.25em;background:linear-gradient(90deg,transparent,#0b0c1a99 24%,#0b0c1acc 50%,#0b0c1a99 76%,transparent)}
+#target.lockedName .meter:after,#target.lockedName .meter:before{content:'';position:absolute;top:50%;width:5px;height:5px;transform:translateY(-50%) skewX(22deg) rotate(45deg);background:#ffdda0;box-shadow:0 0 0 1px #362b20}
+#target.lockedName .meter:after{right:-10px}
+#target.lockedName .meter:before{left:-10px}
+#notice.preview{color:#acfff2;line-height:2.22;background:linear-gradient(90deg,transparent,#07171dba 20%,#07171dca 80%,transparent);padding:0 4em}
+@media(max-width:620px){#notice.preview{padding:0 2em}}
+#manual{overflow:auto;overscroll-behavior:contain;justify-content:flex-start;top:50%;bottom:auto;transform:translateY(-50%);height:min(88vh,780px);width:43%;max-width:665px;gap:0;--ink:#f4d396;--aqua:#91e7e2;background:radial-gradient(ellipse at 86% 93%,#20344480,transparent 71%),linear-gradient(112deg,#111520fc,#0a1220fd);padding:clamp(17px,3.54vh,38px) clamp(17px,2.38vw,38px)}
+#manual header{display:flex;align-items:center;gap:14px;color:var(--ink);margin-bottom:clamp(13px,2vh,20px)}
+#manual header svg{width:clamp(34px,5vh,50px)}
+#manual h2{margin:0;letter-spacing:-.013em}
+#home #close{top:calc(5% - 13px);padding:14px 12px;color:#edcf9f;font:24px/1 Georgia;letter-spacing:0}
+#manual nav{display:grid;grid-template-columns:1.43fr 1.18fr .94fr 1fr;border-bottom:1px solid #bca17948;margin-bottom:clamp(12px,2.12vh,23px)}
+#manual nav button{padding:10px 0 13px;letter-spacing:.105em;font-size:clamp(10px,.78vw,13px);color:#d5c7b1;position:relative}
+#manual nav button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px #f7ce8c;background:linear-gradient(transparent,#fdd38512)}
+#manual nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:-3px;left:calc(50% - 4px);width:7px;height:7px;transform:rotate(45deg);background:#ffd293}
+#manual article{display:flex;flex-direction:column;flex:1}
+#manual article>div,#manual article>label{flex:1;border-bottom:1px solid #eeeac212;min-height:clamp(25px,3.93vh,42px);line-height:1.18;font-size:clamp(12px,min(1.03vw,1.96vh),16px)}
+#manual article>.leaf{color:#e8c794;border:none;text-transform:uppercase;letter-spacing:.167em;font-size:clamp(11px,.78vw,13px);min-height:26px;flex:none;margin-bottom:3px}
+#manual article>.leaf:not(:first-child){margin-top:clamp(9px,1.42vh,18px)}
+#manual .leaf strong:before{content:'❖';font-size:.967em;margin-right:.75em}
+#manual .leaf small{font-size:.941em;color:var(--aqua);letter-spacing:.127em;font-weight:600}
+#manual article>div span{color:#e5c792}
+#manual #forms{min-height:0}
+#manual #stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(4px,.53vw,10px);margin-top:.55vh}
+#stamps button{position:relative;padding:0;display:grid;place-items:center;height:clamp(42px,6.45vh,68px);border:1px solid #897a613b;background:#141e2e;color:#b8c2cd}
+#stamps button svg{height:70%;width:70%;max-height:42px}
+#stamps button[aria-pressed=true]{color:#ffdd97;background:radial-gradient(#9d682040,#261d20);border-color:#e4b46a;box-shadow:inset 0 0 0 3px #201c21,inset 0 0 0 4px #a8875645}
+#stamps button.done:after{content:'';position:absolute;top:5px;right:5px;width:5px;height:5px;background:#a5fff0;transform:rotate(45deg);box-shadow:0 0 7px #65ecefaa}
+#manual .training{display:flex;flex-direction:column;flex:1;text-align:center;min-height:0}
+#manual h3{margin:clamp(9px,1.99vh,21px) 0 5px;color:#ffebc5;font:400 clamp(22px,3.1vh,32px) Georgia,serif}
+#manual #powerStats{display:block;color:var(--ink);font:600 clamp(10px,1.33vh,14px) 'Segoe UI';letter-spacing:.155em;text-transform:uppercase}
+#manual #effect{font:italic clamp(13px,1.92vh,18px)/1.32 Georgia,serif;color:#dfe4ec;margin:.76vh 0 1.38vh}
+#manual #pad{position:relative;display:block;flex:1 1 0%;min-height:140px;height:0;width:100%;touch-action:none;pointer-events:auto;cursor:crosshair;background:radial-gradient(ellipse at center,#1a3945,#0a1522 69%);outline:1px solid #decaa340;outline-offset:-1px}
+#manual #result{margin-top:clamp(8px,1.7vh,17px);color:#f4ddbc;letter-spacing:.033em;font-weight:500;font-size:clamp(12px,1.75vh,17px)}
+#manual #result.good{color:var(--aqua)}
+#manual #result.miss{color:#ffba8d}
+@media(min-height:561px) and (max-width:1120px){
+ #manual{width:min(510px,53%);right:2.5%}
+ #manual article>div,#manual article>label{font-size:12px}
+ #home:has(#manual:not([hidden]))>div:not(.eyebrow){max-width:38vw}
+}
+@media(max-height:560px),(max-width:760px){
+ #manual{inset:3%;max-width:unset;padding:16px 19px;width:94%;height:auto;transform:none}
+ #manual article>div,#manual article>label{min-height:32px;gap:10px;font-size:13px}
+ #manual nav button{letter-spacing:.047em}
+ #manual header{margin-bottom:5px}
+ #home #close{top:5px}
+}
+@media(max-height:560px) and (min-width:618px){
+ #manual{padding:14px 23px 15px}
+ #manual header svg{width:30px}
+ #manual header{margin-bottom:0}
+ #manual nav{position:absolute;right:65px;top:8px;width:55%}
+ #manual h2{font-size:17px}
+ #manual article{margin-top:12px}
+ #manual #forms{display:grid;min-height:216px;grid-template-columns:27% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0 16px}
+ #manual #forms>.leaf{flex-wrap:wrap;gap:4px}
+ #manual #stamps{grid-column:1;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(0,1fr));margin:7px 0 0}
+ #manual #stamps button{height:100%;min-height:40px}
+ #manual .training{grid-column:2;grid-row:1/3;min-width:0}
+ #manual #pad{min-height:96px}
+ #manual #forms .leaf{font-size:10px}
+ #manual #forms .leaf small{letter-spacing:.061em}
+ #manual header{gap:7px}
+ #manual nav{width:53%;right:52px}
+ #manual h3{margin:0}
+ #manual #effect{margin:5px 0}
+ #manual #result{margin-top:7px}
+}
+@media(max-width:379px){
+ #manual nav button{letter-spacing:0}
+ #manual article>div,#manual article>label{font-size:12px}
+ #manual .leaf small{letter-spacing:.02em}
+}
+</style></head>
+<body>
+<div id="load" role="status">
+<svg class="print" aria-hidden="true" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <radialGradient id="wash" cx="50%" cy="59%" r="66%">
+   <stop stop-color="#ffe2a5"/><stop offset=".23" stop-color="#db8e61"/><stop offset=".51" stop-color="#8f4740"/><stop offset=".84" stop-color="#2a1c2b"/><stop offset="1" stop-color="#10121f"/>
+  </radialGradient>
+  <linearGradient id="mistline" x2="0" y2="1">
+   <stop stop-color="#241421"/><stop offset="1" stop-color="#773534"/>
+  </linearGradient>
+  <linearGradient id="seafoil" x2="0" y2="1">
+   <stop stop-color="#dd9364"/><stop offset=".18" stop-color="#884745"/><stop offset=".42" stop-color="#3c232e"/><stop offset="1" stop-color="#100f1c"/>
+  </linearGradient>
+  <linearGradient id="sideink" x2="0" y2="1">
+   <stop stop-color="#271725"/><stop offset="1" stop-color="#110f1b"/>
+  </linearGradient>
+  <g id="hallTier">
+   <path d="M-70 8V48H70V8" fill="#391d26"/>
+   <path d="M-65 17H65V39H-65Z" fill="#ba6950"/><path d="M-56 22H-9V34H-56M11 22H58V34H11" fill="#f3b473"/>
+   <path d="M-63 13V45M-44 13V45M-24 13V45M-7 13V45M7 13V45M24 13V45M44 13V45M63 13V45" stroke="#291629" stroke-width="6"/>
+   <path d="M-61 27H65M-83 40H83M-83 46H83" stroke="#371d29" stroke-width="3"/>
+   <path d="M-112 -11Q-80 6 -29 -25L0 -47L29 -25Q80 6 112 -11L97 5L92 6L87 12H-87L-92 6L-97 5Z" fill="#291a25"/>
+   <path d="M-112 -11Q-80 6 -29 -25L0 -47L29 -25Q80 6 112 -11M-93 7H93" fill="none" stroke="#c56951" stroke-width="2.3"/>
+  </g>
+  <g id="castle">
+   <path d="M-6 10V-60L0 -97L6 -60V10" fill="#2a1726"/>
+   <path d="M-10 -59H10M-8 -52H8M-10 -45H10" stroke="#e49659" stroke-width="3"/>
+   <circle cy="-72" r="4" fill="#ffc177"/>
+   <use href="#hallTier" transform="scale(.68)"/><use href="#hallTier" transform="translate(0 41)scale(.78)"/><use href="#hallTier" transform="translate(0 86)scale(.9)"/><use href="#hallTier" transform="translate(0 137)scale(1.02)"/><use href="#hallTier" transform="translate(0 191)scale(1.19)"/>
+  </g>
+  <path id="ranges" d="M-115 0L-61 -79L-36 -179L-30 -165L-17 -186L8 -277L18 -270L30 -307L33 -266L42 -267L62 -161L74 -192L81 -189L95 -149L116 -112L123 -72L131 -65L182 0Z"/>
+  <g id="cliff">
+   <use href="#ranges"/><use href="#ranges" transform="translate(108) scale(.73 .49)"/><use href="#ranges" transform="translate(145)scale(.47 .72)"/><use href="#ranges" transform="translate(210) scale(.62 .38)"/>
+  </g>
+  <path id="maple" d="M0 0L-4 -1 -26 0 -19 -4 -28 -9 -18 -9 -12 -7 -19 -20 -10 -16 -12 -23 -6 -20 1 -40 6 -22 9 -26 10 -16 21 -20 15 -9 24 -13 21 -9 30 -9 19 -3 23 -1 8 -2 1 0 0 10 -1 9Z"/>
+  <path id="ripple" fill="#ffdb8d" d="M-256 0L-139 -2 -67 -1 -52 -3 100 -2 237 0 78 1 30 3 -8 2 -17 4 -139 3Z"/>
+  <g id="winds">
+   <path d="M-225 0Q-112 -1 -105 -6Q-75 -25 -36 -13Q-9 -29 20 -12Q48 -13 53 -5L233 0ZM-125 9L35 6L148 9ZM84 15L215 13L219 15Z"/>
+  </g>
+  <g id="branch" fill="#110e19">
+   <path d="M-30 129Q66 96 107 83L141 79L184 70L272 20L315 24L410 -24L428 -11L328 38L288 41L366 66L406 62L422 72L366 76L268 45L194 94L104 116L-38 218ZM105 96L175 19L188 -19L227 -24L188 29L148 92ZM340 60L454 117L500 126L452 122L336 67Z"/>
+   <use href="#maple" transform="translate(451 119) rotate(151) scale(1.36)"/><use href="#maple" transform="translate(416 69) rotate(100) scale(1.25)"/><use href="#maple" transform="translate(482 126) rotate(94) scale(1.36)"/>
+   <use href="#maple" transform="translate(331 55) rotate(149) scale(1.55)"/><use href="#maple" transform="translate(265 44) rotate(189)scale(1.35)"/>
+   <use href="#maple" transform="translate(177 93) rotate(140) scale(2.5)"/><use href="#maple" transform="translate(98 118) rotate(171) scale(1.5)"/>
+   <use href="#maple" transform="translate(36 159)rotate(190)scale(2.1)"/>
+  </g>
+ </defs>
+ <path fill="url(#wash)" d="M0 0H1600V900H0Z"/>
+ <g fill="#f6af65" opacity=".19">
+  <use href="#winds" transform="translate(450 303)scale(1.24 .68)"/><use href="#winds" transform="translate(1081 231)scale(-1 .9)"/><use href="#winds" transform="translate(1228 318)scale(1.38 .67)"/>
+  <use href="#winds" transform="translate(203 247)scale(.96 .53)"/><use href="#winds" transform="translate(617 492) scale(.86 .4)"/>
+ </g>
+ <g fill="#a05846" fill-opacity=".29">
+  <use href="#cliff" transform="translate(118 580)scale(1.84 .97)"/><use href="#cliff" transform="translate(1367 596)scale(-1.92 .96)"/><use href="#cliff" transform="translate(559 578)scale(.61 .37)"/><use href="#cliff" transform="translate(1046 580)scale(-.59 .32)"/>
+ </g>
+ <g fill="url(#mistline)" opacity=".51">
+  <use href="#cliff" transform="translate(302 584)scale(1.14 .85)"/><use href="#cliff" transform="translate(1107 584)scale(-.79 .51)"/>
+  <use href="#cliff" transform="translate(472 584)scale(.78 .41)"/><use href="#cliff" transform="translate(1514 590)scale(-1.08 1.1)"/>
+ </g>
+ <use href="#castle" transform="translate(513 464)scale(.34)" opacity=".61"/>
+ <use href="#castle" transform="translate(1323 251)scale(1.08)"/><use href="#castle" transform="translate(1135 436)scale(.467)" opacity=".858"/>
+ <path d="M0 547Q234 507 408 536L554 526L608 549L714 580H0M1600 435L1471 469L1406 512L1241 499L1188 517L1174 547L1107 538L1054 557L863 580H1600" fill="#401f2b"/>
+ <path d="M0 573H1600V900H0Z" fill="url(#seafoil)"/>
+ <g opacity=".6">
+  <use href="#ripple" transform="translate(779 576)scale(.81 .53)"/><use href="#ripple" transform="translate(826 581)scale(.62 .61)"/><use href="#ripple" transform="translate(777 587)scale(.41 .65)"/><use href="#ripple" transform="translate(808 595)scale(.42 .74)"/><use href="#ripple" transform="translate(784 604)scale(.32 .65)"/><use href="#ripple" transform="translate(827 612)scale(.32 .63)"/>
+  <use href="#ripple" transform="translate(786 627)scale(.21 .56)"/><use href="#ripple" transform="translate(815 636)scale(.259 .53)"/><use href="#ripple" transform="translate(796 645)scale(.09 .47)"/>
+  <use href="#ripple" transform="translate(512 622)scale(.39 .31)"/><use href="#ripple" transform="translate(1113 617)scale(.72 .34)"/>
+ </g>
+ <g transform="translate(243 530)rotate(-2)" fill="#1e1422">
+  <path d="M-117 21L-99 -249H-63L-71 21ZM117 21L99 -249H63L71 21ZM-157 -189H157V-174H-157ZM-17 -243H17V-177H-17Z"/>
+  <path d="M-204 -297Q0 -254 204 -297L188 -260L166 -260V-245H-166V-260H-187Z"/>
+  <path d="M-204 -297Q0 -254 204 -297M-157 -189H157" stroke="#ed9161" stroke-width="4" fill="none"/>
+  <path d="M-90 -184Q-51 -147 0 -174Q58 -150 90 -184" stroke="#261521" stroke-width="5" fill="none"/>
+  <path d="M-42 -163V-132M42 -163V-132" stroke="#271625" stroke-width="3"/>
+  <path d="M-50 -122L-48 -139L-42 -142L-36 -139L-34 -122ZM34 -122L36 -139L42 -142L48 -139L50 -122Z"/>
+  <circle cy="-211" r="7" fill="#e6af6b"/>
+ </g>
+ <path d="M0 497L144 535L273 520L353 532L403 564L469 585L592 601H0M1600 489L1490 509L1433 556L1269 551L1245 572L1177 579L1083 600L1007 601H1600" fill="#231520"/>
+ <path d="M0 519L260 584L301 614L392 615L444 635L533 653L674 668H565L464 653L422 658L509 685L600 694L628 743L693 765H868L1018 731L1069 695L1212 673L1273 639L1192 634L1074 636L1150 621L1299 620L1344 597L1486 512L1600 417V900H0Z" fill="url(#sideink)"/>
+ <use href="#branch" transform="translate(-65 50) rotate(-7) scale(1.27)"/><use href="#branch" transform="translate(1670 -38) rotate(-1) scale(-1.54 1.14)"/>
+ <g fill="#ac372a"><use href="#maple" transform="translate(495 152) rotate(123)scale(.85)"/><use href="#maple" transform="translate(417 98)rotate(211)scale(.91)"/><use href="#maple" transform="translate(1063 151)rotate(96)scale(1.03)"/><use href="#maple" transform="translate(1510 237)rotate(153)scale(1.12)"/></g>
+ <g fill="#de6734"><use href="#maple" transform="translate(460 423)rotate(77)scale(.6)"/><use href="#maple" transform="translate(1073 534)rotate(63)scale(.41)"/><use href="#maple" transform="translate(1191 692)rotate(124)scale(1.07)"/><use href="#maple" transform="translate(1240 371)rotate(-82)scale(.6)"/></g>
+ <g fill="#ea582f"><use href="#maple" transform="translate(227 650)rotate(147)scale(1.4)"/><use href="#maple" transform="translate(410 679)rotate(-72)scale(1.04)"/><use href="#maple" transform="translate(354 776)rotate(65)scale(2.17)"/><use href="#maple" transform="translate(1342 787)rotate(-12)scale(1.9)"/></g>
+</svg>
+<div class="ringlight" aria-hidden="true"><div class="corona"></div><div class="shadow"></div>
+ <svg class="mon" viewBox="-128 -128 256 256" fill="none">
+  <circle r="114" stroke="#e4ab67" stroke-width=".89"/>
+  <circle r="107" stroke="#e4ab67" stroke-width="1.3" stroke-dasharray="14 3 2 3" opacity=".51"/>
+  <circle r="96" stroke="#e4ab67" stroke-width="2.2"/>
+  <path d="M-66 -66Q-45 -10 23 44L15 52H33L51 71H62L43 50V34L35 42Q-28 -11 -66 -66Z" fill="#e9b875" stroke="#160f1c" stroke-width="3"/>
+  <path d="M66 -66Q45 -10 -23 44L-15 52H-33L-51 71H-62L-43 50V34L-35 42Q28 -11 66 -66Z" fill="#ffdfa1" stroke="#160f1c" stroke-width="3"/>
+  <path d="M0 -66L9 -48L0 -30L-9 -48ZM0 42L7 55L0 68L-7 55Z" fill="#d35335"/>
+  <path stroke="#e4ab67" d="M-75 0H-43M75 0H43M0 -75V-67"/>
+  <path fill="#f9d99d" d="M0 -101L4 -96L0 -91L-4 -96ZM0 101L4 96L0 91L-4 96Z"/>
+ </svg>
+</div>
+<div class="chant">Awakening the Glass Sea</div>
+</div>
+<div id="veil"></div><div id="mist"></div><div id="impact"></div>
+<div id="frame" hidden><div id="hud">
+<div id="district">Sunset Approach</div>
+<div id="counter"><b id="score">00 / 11</b>Fallen</div>
+<div id="guide">Esc &nbsp; / &nbsp; Moves &nbsp;&nbsp; Tab &nbsp; / &nbsp; Map &nbsp;&nbsp; Y &nbsp; / &nbsp; Camera</div>
+<div id="target" hidden><span id="enemyName"></span><small id="enemyHealth"></small><div class="meter"><i id="wound"></i><i id="enemyBar"></i></div></div>
+<div id="dot"></div><div id="notice"></div><div id="interact" hidden></div>
+<div id="life"><div id="perks"><span id="moonPower" hidden>✧ Frost Fan</span><span id="dawnPower" hidden>✧ Sunfire</span><span id="birdPower" hidden></span></div><div id="crest"><b id="vital">200</b></div><div><small>KAEL &nbsp; / &nbsp; TWIN CURRENT</small><div class="meter"><i id="health"></i></div><div class="meter" id="energy"><i id="stamina"></i></div></div></div>
+<div id="power"><div><b>Eclipse Sever</b><span id="stored">0 %</span></div><div id="charge"><b>Q</b></div></div>
+</div></div>
+<canvas id="marks"></canvas>
+<div id="home"><div class="eyebrow">HALFLIGHT</div>
+<h1 id="title">Shrinefall</h1><p class="mission" id="mission">Eleven blades stand between you<br>and the last bell of the Glass Sea.</p>
+<div><button id="go">Draw sword</button><button id="help">Moves & settings</button><button id="retry" hidden>Restart</button></div>
+<footer>WASD &nbsp; Move &emsp; / &emsp; Mouse &nbsp; Look &emsp; / &emsp; Click &nbsp; Cut &emsp; / &emsp; Right click &nbsp; Guard</footer>
+<aside>THIRD PERSON &nbsp; ✦ &nbsp; THE GLASS SEA</aside>
+<section id="manual" aria-label="Kael’s field guide" hidden>
+<button id="close" aria-label="Close guide">×</button>
+<header><svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke="currentColor">
+<circle cx="32" cy="32" r="29"/><circle cx="32" cy="32" r="25" stroke-dasharray="34 5" stroke-width="2"/>
+<path d="M32 6Q35 18 51 24 Q35 22 32 35 Q29 22 13 24 Q29 19 32 6Z" fill="currentColor"/>
+<path d="M10 31Q25 23 32 40Q40 23 54 31M13 38Q24 29 32 47Q40 29 51 38M17 44Q24 39 32 54Q40 39 47 44" stroke-width="2"/>
+</svg><h2>Kael’s field guide</h2></header>
+<nav aria-label="Guide pages">
+<button aria-controls="forms">Sword forms</button><button aria-controls="moves">Controls</button><button aria-controls="island">Island</button><button aria-controls="options">Settings</button>
+</nav>
+<article id="forms">
+<div class="leaf"><strong>Practice</strong><small id="learned"></small></div>
+<section id="stamps" aria-label="Choose a sword form"></section>
+<section class="training">
+<section class="study"><h3 id="technique"></h3><div id="powerStats"></div>
+<p id="effect"></p></section>
+<canvas id="pad" aria-label="Draw the selected shape here with one continuous stroke"></canvas>
+<output id="result" aria-live="polite"></output>
+</section>
+</article>
+<article id="moves" hidden>
+<div class="leaf"><strong>Footwork</strong></div>
+<div>Move · Sprint · Crouch<span>WASD · Shift · C</span></div><div>Switch camera<span>Y</span></div>
+<div>Jump · Double jump · Dash<span>Space × 2 · E</span></div>
+<div>Slide · Spring off wall<span>Shift + C · Shift + Space in air</span></div>
+<div>Mirror step<span>Dash sideways just before a hit</span></div>
+<div class="leaf"><strong>Duel</strong></div>
+<div>Cut · Guard · Kick<span>Click · Right click · R</span></div>
+<div>Draw sword form<span>Hold left, draw, release</span></div>
+<div>Focus · Switch rivals<span>F · Wheel or [ ]</span></div>
+<div>Ice · Eclipse sever<span>X · Q at full charge</span></div>
+<div>Parry · Mirror draw<span>Tap guard at impact, then cut</span></div>
+<div>Incoming attacks<span>One diamond per beat</span></div>
+<div class="leaf"><strong>Travel</strong></div>
+<div>Interact · Map<span>B · Hold Tab</span></div>
+<div>Pause · Hide HUD · Mute<span>P · H · M</span></div>
+</article>
+<article id="island" hidden>
+<div class="leaf"><strong>Steel & silk</strong></div>
+<div data-dragon>Dragon Hook<span>T · Aim at a rival</span></div>
+<div>While the chain is out<span>Click · Twin fangs</span></div>
+<div>Launch a rival<span>Space · Cloud split</span></div>
+<div>Pull through a gate<span>G · Space to vault</span></div>
+<div class="leaf"><strong>Maple & flame</strong></div>
+<div>Petal vault at a bound tree<span>Shift + Space</span></div>
+<div>Thousand petals<span>Click during a petal vault</span></div>
+<div>Firecrest at a lantern<span>B · Wake &nbsp; X · Send</span></div>
+<div>Moon Crane · Dawn Drum<span>B · Bind a relic</span></div>
+<div class="leaf"><strong>Across the Glass Sea</strong></div>
+<div>Cloud koi at first crossing<span>B · Ride</span></div>
+<div>Bank · Change speed<span>A / D · W / S</span></div>
+<div>Starfall · Land gently<span>Click · Space</span></div>
+<div>Ring the last bell<span>B · Restore health and power</span></div>
+</article>
+<article id="options" hidden>
+<div class="leaf"><strong>Camera</strong></div>
+<label>Look sensitivity<input id="sensitivity" type="range" min="0.55" max="4" value="1.82" step=".05"></label>
+<label>Reduce camera movement<input type="checkbox" id="still"></label>
+<div class="leaf"><strong>Display & sound</strong></div>
+<label>Native detail up to 4K<input type="checkbox" id="native"></label>
+<label>Performance mode<input type="checkbox" id="light"></label>
+<label>Sound<input type="checkbox" id="audio" checked></label>
+<div class="leaf"><strong>Challenge</strong></div>
+<label>Expert rivals<input type="checkbox" id="duelist"></label>
+<label>Gentler damage<input type="checkbox" id="casual"></label>
+</article>
+</section>
+</div>
+<div id="touch" hidden><button data-a="hook" style="bottom:32%;right:31%">Hook</button><button data-a="pull" style="bottom:32%;right:19%">Silk</button><button data-a="ice" style="bottom:51%;right:16%">Ice</button><button data-a="focus" style="bottom:4%;right:16%">Focus</button><button id="bellButton" data-a="bell" style="bottom:23%;right:47%">Ring</button><button data-a="guard" style="bottom:16%;right:17%">Guard</button><button data-a="cut" style="bottom:11%;right:5%">Cut</button><button data-a="jump" style="bottom:34%;right:7%">Jump</button><button data-a="dash" style="bottom:3%;right:28%">Dash</button><button data-a="power" style="bottom:49%;right:3%">Power</button><button data-a="kick" style="bottom:3%;right:40%">Kick</button><button data-a="pause" style="top:8%;right:3%">II</button></div>
+<script>window.addEventListener('error',function(e){let o=document.getElementById('load');if(o&&!o.hidden)o.textContent='Load failed • '+e.message.slice(0,120)})</script>
+<script>/*JS*/</script>
+<!--
+<!--license-->
+-->
+</body></html>

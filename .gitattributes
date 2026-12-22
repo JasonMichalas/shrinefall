@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ogg binary
+/shrinefall.js linguist-generated=true
+/index.html linguist-generated=true
